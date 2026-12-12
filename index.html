@@ -1,0 +1,1381 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Предпринимательское право</title>
+    <style>
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            line-height: 1.6;
+            background: linear-gradient(135deg, #e9ecef 0%, #dee2e6 100%);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+        }
+        .container {
+            max-width: 780px;
+            width: 100%;
+            background: white;
+            border-radius: 16px;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.15);
+            padding: 40px 35px;
+            transition: all 0.3s ease;
+        }
+        .header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 30px;
+            flex-wrap: wrap;
+            gap: 15px;
+        }
+        h1 {
+            font-size: 1.5rem;
+            color: #2d3436;
+            margin: 0;
+        }
+        .progress {
+            font-size: 0.95rem;
+            color: #636e72;
+            background: #f1f3f5;
+            padding: 8px 16px;
+            border-radius: 20px;
+            font-weight: 500;
+        }
+        .progress span {
+            color: #0984e3;
+            font-weight: 700;
+        }
+        .block-selector {
+            background: #f8f9fa;
+            border-radius: 12px;
+            padding: 25px;
+            margin-bottom: 25px;
+        }
+        .block-selector h2 {
+            font-size: 1.2rem;
+            margin-bottom: 15px;
+            color: #2d3436;
+        }
+        .block-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(60px, 1fr));
+            gap: 10px;
+            margin-bottom: 15px;
+        }
+        .block-btn {
+            padding: 12px 8px;
+            background: #fff;
+            border: 2px solid #e0e0e0;
+            border-radius: 10px;
+            cursor: pointer;
+            font-weight: 600;
+            font-size: 0.9rem;
+            color: #2d3436;
+            transition: all 0.2s ease;
+            text-align: center;
+        }
+        .block-btn:hover {
+            border-color: #0984e3;
+            background: #e8f4fd;
+            transform: translateY(-2px);
+        }
+        .block-btn.completed {
+            background: #00b894;
+            color: white;
+            border-color: #00b894;
+        }
+        .mistakes-btn {
+            display: block;
+            width: 100%;
+            padding: 14px;
+            background: #d63031;
+            color: white;
+            border: none;
+            border-radius: 10px;
+            cursor: pointer;
+            font-weight: 600;
+            font-size: 1rem;
+            transition: all 0.2s ease;
+        }
+        .mistakes-btn:hover {
+            background: #c0392b;
+            transform: translateY(-2px);
+        }
+        .mistakes-btn:disabled {
+            background: #b2bec3;
+            cursor: not-allowed;
+            transform: none;
+        }
+        .mistakes-btn .count {
+            background: white;
+            color: #d63031;
+            border-radius: 50%;
+            padding: 2px 8px;
+            margin-left: 8px;
+            font-size: 0.85rem;
+        }
+        .question-card {
+            background: #f8f9fa;
+            border-radius: 12px;
+            padding: 25px;
+            margin-bottom: 25px;
+            border-left: 5px solid #0984e3;
+        }
+        .question-number {
+            font-size: 0.85rem;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            color: #0984e3;
+            font-weight: 600;
+            margin-bottom: 8px;
+        }
+        .question-text {
+            font-size: 1.15rem;
+            font-weight: 600;
+            color: #2d3436;
+            line-height: 1.7;
+        }
+        .options-list {
+            list-style: none;
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+            margin-bottom: 25px;
+        }
+        .option-item {
+            padding: 15px 20px;
+            background: #fff;
+            border: 2px solid #e0e0e0;
+            border-radius: 10px;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            font-size: 1rem;
+            color: #2d3436;
+            user-select: none;
+            position: relative;
+        }
+        .option-item:hover:not(.disabled) {
+            border-color: #74b9ff;
+            background: #f0f8ff;
+            transform: translateX(5px);
+        }
+        .option-item.selected {
+            border-color: #0984e3;
+            background: #e8f4fd;
+        }
+        .option-item.correct-answer {
+            border-color: #00b894 !important;
+            background: #e6fff9 !important;
+            color: #006c4e !important;
+            font-weight: 600;
+        }
+        .option-item.wrong-answer {
+            border-color: #d63031 !important;
+            background: #ffeaea !important;
+            color: #8b0000 !important;
+        }
+        .option-item.disabled {
+            pointer-events: none;
+            opacity: 0.85;
+        }
+        .feedback {
+            padding: 15px 20px;
+            border-radius: 10px;
+            margin-bottom: 20px;
+            font-weight: 500;
+            display: none;
+            animation: fadeIn 0.3s ease;
+        }
+        @keyframes fadeIn {
+            from {
+                opacity: 0;
+                transform: translateY(-5px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+        .feedback.correct {
+            display: block;
+            background: #e6fff9;
+            color: #006c4e;
+            border: 1px solid #00b894;
+        }
+        .feedback.incorrect {
+            display: block;
+            background: #ffeaea;
+            color: #8b0000;
+            border: 1px solid #d63031;
+        }
+        .btn {
+            display: inline-block;
+            padding: 14px 30px;
+            font-size: 1rem;
+            font-weight: 600;
+            border: none;
+            border-radius: 10px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            text-align: center;
+        }
+        .btn-next {
+            background: #0984e3;
+            color: white;
+            width: 100%;
+            display: none;
+        }
+        .btn-next:hover {
+            background: #0767b3;
+            transform: translateY(-2px);
+            box-shadow: 0 8px 20px rgba(9, 132, 227, 0.3);
+        }
+        .btn-next:active {
+            transform: translateY(0);
+        }
+        .btn-back {
+            background: #636e72;
+            color: white;
+            width: 100%;
+            margin-top: 10px;
+            display: none;
+        }
+        .btn-back:hover {
+            background: #4a5052;
+        }
+        .result-card {
+            text-align: center;
+            display: none;
+        }
+        .result-card h2 {
+            font-size: 2rem;
+            margin-bottom: 10px;
+        }
+        .result-card .score {
+            font-size: 3.5rem;
+            font-weight: 800;
+            margin: 20px 0;
+        }
+        .score.perfect {
+            color: #00b894;
+        }
+        .score.good {
+            color: #0984e3;
+        }
+        .score.okay {
+            color: #e17055;
+        }
+        .score.bad {
+            color: #d63031;
+        }
+        .result-detail {
+            font-size: 1.1rem;
+            color: #636e72;
+            margin-bottom: 25px;
+        }
+        @media (max-width: 600px) {
+            .container {
+                padding: 25px 20px;
+            }
+            h1 {
+                font-size: 1.2rem;
+            }
+            .question-text {
+                font-size: 1rem;
+            }
+            .option-item {
+                padding: 12px 15px;
+                font-size: 0.9rem;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container" id="app-container">
+        <div class="header" id="header-block">
+            <h1 id="header-title">Предпринимательское право</h1>
+            <div class="progress" id="progress-info">Вопрос <span id="current-q">1</span> из <span id="total-q">20</span></div>
+        </div>
+        <div class="block-selector" id="block-selector">
+            <h2>Выберите блок вопросов</h2>
+            <div class="block-grid" id="block-grid"></div>
+            <button class="mistakes-btn" id="mistakes-btn" disabled>
+                Повторить ошибки
+                <span class="count" id="mistakes-count">0</span>
+            </button>
+        </div>
+        <div class="question-card" id="question-card" style="display:none;">
+            <div class="question-number" id="question-number">Вопрос 1</div>
+            <div class="question-text" id="question-text"></div>
+        </div>
+        <ul class="options-list" id="options-list" style="display:none;"></ul>
+        <div class="feedback" id="feedback"></div>
+        <button class="btn btn-next" id="btn-next" onclick="nextQuestion()">Следующий вопрос</button>
+        <button class="btn btn-back" id="btn-back" onclick="backToBlocks()">Вернуться к выбору блоков</button>
+        <div class="result-card" id="result-card">
+            <h2>Блок завершён!</h2>
+            <div class="score" id="score-display"></div>
+            <div class="result-detail" id="result-detail"></div>
+            <button class="btn btn-next" onclick="backToBlocks()" style="display:inline-block; width:auto; margin-top:10px;">К выбору блоков</button>
+        </div>
+    </div>
+
+    <script>
+        const QUESTIONS_PER_BLOCK = 20;
+        let allQuestions = [];
+        let blocks = [];
+        let mistakesBank = [];
+        let currentBlockIndex = -1;
+        let currentQuestionIndex = 0;
+        let correctAnswers = 0;
+        let answered = false;
+        let isMistakesMode = false;
+        let completedBlocks = {};
+
+        const blockSelector = document.getElementById('block-selector');
+        const blockGrid = document.getElementById('block-grid');
+        const mistakesBtn = document.getElementById('mistakes-btn');
+        const mistakesCount = document.getElementById('mistakes-count');
+        const questionCard = document.getElementById('question-card');
+        const questionNumber = document.getElementById('question-number');
+        const questionText = document.getElementById('question-text');
+        const optionsList = document.getElementById('options-list');
+        const feedback = document.getElementById('feedback');
+        const btnNext = document.getElementById('btn-next');
+        const btnBack = document.getElementById('btn-back');
+        const currentQSpan = document.getElementById('current-q');
+        const totalQSpan = document.getElementById('total-q');
+        const progressInfo = document.getElementById('progress-info');
+        const headerTitle = document.getElementById('header-title');
+        const resultCard = document.getElementById('result-card');
+        const scoreDisplay = document.getElementById('score-display');
+        const resultDetail = document.getElementById('result-detail');
+
+        function shuffleArray(arr) {
+            const shuffled = [...arr];
+            for (let i = shuffled.length - 1; i > 0; i--) {
+                const j = Math.floor(Math.random() * (i + 1));
+                [shuffled[i], shuffled[j]] = [shuffled[j], shuffled[i]];
+            }
+            return shuffled;
+        }
+
+        function prepareQuestion(q) {
+            const indices = q.options.map((_, i) => i);
+            const shuffledIndices = shuffleArray(indices);
+            const newOptions = shuffledIndices.map(i => q.options[i]);
+            const newCorrect = shuffledIndices.indexOf(q.correct);
+            return {
+                id: q.id,
+                text: q.text,
+                options: newOptions,
+                correct: newCorrect
+            };
+        }
+
+        function buildBlocks() {
+            const shuffled = shuffleArray([...questionsData]);
+            const prepared = shuffled.map(q => prepareQuestion(q));
+            blocks = [];
+            for (let i = 0; i < prepared.length; i += QUESTIONS_PER_BLOCK) {
+                blocks.push(prepared.slice(i, i + QUESTIONS_PER_BLOCK));
+            }
+        }
+
+        function renderBlockSelector() {
+            blockGrid.innerHTML = '';
+            for (let i = 0; i < blocks.length; i++) {
+                const btn = document.createElement('button');
+                btn.className = 'block-btn';
+                if (completedBlocks[i]) {
+                    btn.classList.add('completed');
+                }
+                btn.textContent = 'Блок ' + (i + 1);
+                btn.addEventListener('click', () => startBlock(i));
+                blockGrid.appendChild(btn);
+            }
+            updateMistakesButton();
+        }
+
+        function updateMistakesButton() {
+            mistakesCount.textContent = mistakesBank.length;
+            if (mistakesBank.length > 0) {
+                mistakesBtn.disabled = false;
+            } else {
+                mistakesBtn.disabled = true;
+            }
+        }
+
+        function startBlock(blockIndex) {
+            currentBlockIndex = blockIndex;
+            isMistakesMode = false;
+            currentQuestionIndex = 0;
+            correctAnswers = 0;
+            answered = false;
+            blockSelector.style.display = 'none';
+            questionCard.style.display = 'block';
+            optionsList.style.display = 'flex';
+            btnBack.style.display = 'block';
+            resultCard.style.display = 'none';
+            progressInfo.style.display = 'block';
+            headerTitle.textContent = 'Предпринимательское право — Блок ' + (blockIndex + 1);
+            totalQSpan.textContent = blocks[blockIndex].length;
+            loadQuestion();
+        }
+
+        function startMistakes() {
+            if (mistakesBank.length === 0) return;
+            const preparedMistakes = mistakesBank.map(q => prepareQuestion({
+                id: q.id,
+                text: q.text,
+                options: q.originalOptions,
+                correct: q.originalCorrect
+            }));
+            blocks.unshift(preparedMistakes);
+            currentBlockIndex = 0;
+            isMistakesMode = true;
+            currentQuestionIndex = 0;
+            correctAnswers = 0;
+            answered = false;
+            blockSelector.style.display = 'none';
+            questionCard.style.display = 'block';
+            optionsList.style.display = 'flex';
+            btnBack.style.display = 'block';
+            resultCard.style.display = 'none';
+            progressInfo.style.display = 'block';
+            headerTitle.textContent = 'Повторение ошибок';
+            totalQSpan.textContent = preparedMistakes.length;
+            loadQuestion();
+        }
+
+        function loadQuestion() {
+            const block = blocks[currentBlockIndex];
+            if (currentQuestionIndex >= block.length) {
+                showBlockResult();
+                return;
+            }
+            const q = block[currentQuestionIndex];
+            questionNumber.textContent = 'Вопрос ' + (currentQuestionIndex + 1);
+            questionText.textContent = q.text;
+            currentQSpan.textContent = currentQuestionIndex + 1;
+            optionsList.innerHTML = '';
+            q.options.forEach((option, i) => {
+                const li = document.createElement('li');
+                li.className = 'option-item';
+                li.textContent = option;
+                li.addEventListener('click', () => selectOption(i, li));
+                optionsList.appendChild(li);
+            });
+            feedback.className = 'feedback';
+            feedback.style.display = 'none';
+            feedback.textContent = '';
+            btnNext.style.display = 'none';
+            answered = false;
+            document.getElementById('app-container').scrollIntoView({ behavior: 'smooth', block: 'start' });
+        }
+
+        function selectOption(selectedIndex, selectedElement) {
+            if (answered) return;
+            const q = blocks[currentBlockIndex][currentQuestionIndex];
+            const allOptions = document.querySelectorAll('.option-item');
+            allOptions.forEach(opt => opt.classList.add('disabled'));
+            answered = true;
+            selectedElement.classList.add('selected');
+            if (selectedIndex === q.correct) {
+                selectedElement.classList.add('correct-answer');
+                feedback.className = 'feedback correct';
+                feedback.innerHTML = 'Верно!';
+                feedback.style.display = 'block';
+                correctAnswers++;
+                mistakesBank = mistakesBank.filter(m => m.id !== q.id);
+            } else {
+                selectedElement.classList.add('wrong-answer');
+                allOptions[q.correct].classList.add('correct-answer');
+                feedback.className = 'feedback incorrect';
+                feedback.innerHTML = 'Неверно. Правильный ответ: ' + q.options[q.correct];
+                feedback.style.display = 'block';
+                const originalQuestion = questionsData.find(dq => dq.id === q.id);
+                if (originalQuestion && !mistakesBank.some(m => m.id === q.id)) {
+                    mistakesBank.push({
+                        id: originalQuestion.id,
+                        text: originalQuestion.text,
+                        originalOptions: [...originalQuestion.options],
+                        originalCorrect: originalQuestion.correct
+                    });
+                }
+            }
+            btnNext.style.display = 'block';
+            btnNext.focus();
+        }
+
+        function nextQuestion() {
+            currentQuestionIndex++;
+            const block = blocks[currentBlockIndex];
+            if (currentQuestionIndex < block.length) {
+                loadQuestion();
+            } else {
+                showBlockResult();
+            }
+        }
+
+        function showBlockResult() {
+            questionCard.style.display = 'none';
+            optionsList.style.display = 'none';
+            feedback.style.display = 'none';
+            btnNext.style.display = 'none';
+            btnBack.style.display = 'none';
+            progressInfo.style.display = 'none';
+            resultCard.style.display = 'block';
+            const block = blocks[currentBlockIndex];
+            const total = block.length;
+            const percentage = Math.round((correctAnswers / total) * 100);
+            let scoreClass = '';
+            let message = '';
+            if (percentage >= 90) {
+                scoreClass = 'perfect';
+                message = 'Отлично!';
+            } else if (percentage >= 80) {
+                scoreClass = 'good';
+                message = 'Хорошо!';
+            } else if (percentage >= 70) {
+                scoreClass = 'okay';
+                message = 'Удовлетворительно.';
+            } else {
+                scoreClass = 'bad';
+                message = 'Нужно повторить материал.';
+            }
+            scoreDisplay.className = 'score ' + scoreClass;
+            scoreDisplay.textContent = correctAnswers + ' / ' + total;
+            resultDetail.innerHTML = '<p>Правильных ответов: ' + correctAnswers + ' из ' + total + ' (' + percentage + '%)</p><p>' + message + '</p>';
+            if (!isMistakesMode && currentBlockIndex >= 0) {
+                completedBlocks[currentBlockIndex] = true;
+            }
+            if (isMistakesMode) {
+                blocks.shift();
+                isMistakesMode = false;
+                currentBlockIndex = -1;
+            }
+            updateMistakesButton();
+            document.getElementById('app-container').scrollIntoView({ behavior: 'smooth', block: 'start' });
+        }
+
+        function backToBlocks() {
+            if (isMistakesMode) {
+                blocks.shift();
+                isMistakesMode = false;
+                currentBlockIndex = -1;
+            }
+            questionCard.style.display = 'none';
+            optionsList.style.display = 'none';
+            feedback.style.display = 'none';
+            btnNext.style.display = 'none';
+            btnBack.style.display = 'none';
+            resultCard.style.display = 'none';
+            progressInfo.style.display = 'none';
+            blockSelector.style.display = 'block';
+            headerTitle.textContent = 'Предпринимательское право';
+            updateMistakesButton();
+            renderBlockSelector();
+            document.getElementById('app-container').scrollIntoView({ behavior: 'smooth', block: 'start' });
+        }
+
+        mistakesBtn.addEventListener('click', startMistakes);
+
+        const questionsData = [
+            {
+                        "id": 1,
+                        "text": "Источником предпринимательского права является:",
+                        "options": [
+                                    "судебное решение по конкретному делу;",
+                                    "решения международных судов;",
+                                    "обычай делового оборота;",
+                                    "комментарий к ГК РФ;"
+                        ],
+                        "correct": 2
+            },
+            {
+                        "id": 2,
+                        "text": "Определение предпринимательской деятельности содержится:",
+                        "options": [
+                                    "в Указе Президента РФ «О частных инвестициях в Российской Федерации»;",
+                                    "в ФЗ РФ «О лицензировании отдельных видов деятельности»;",
+                                    "в Гражданском кодексе РФ;",
+                                    "в Налоговом кодексе РФ;"
+                        ],
+                        "correct": 2
+            },
+            {
+                        "id": 3,
+                        "text": "Российское предпринимательское право - это:",
+                        "options": [
+                                    "один из элементов российской правовой системы;",
+                                    "совокупность правовых норм, регулирующих правила торговли;",
+                                    "относительно самостоятельное подразделение системы российского права, состоящее из правовых норм и институтов, регулирующих качественно специфический вид общественных отношений;",
+                                    "отрасль российского права, представляющая собой совокупность юридических норм, регулирующих предпринимательские отношения и тесно связанные с ними иные, в том числе некоммерческие отношения, а также отношения по государственному регулированию экономики в целях обеспечения интересов государства и общества;"
+                        ],
+                        "correct": 3
+            },
+            {
+                        "id": 4,
+                        "text": "Споры в сфере предпринимательства рассматривают:",
+                        "options": [
+                                    "районные суды (суды общей юрисдикции);",
+                                    "арбитражные и третейские суды;",
+                                    "нотариат;",
+                                    "конституционные суды;"
+                        ],
+                        "correct": 1
+            },
+            {
+                        "id": 5,
+                        "text": "Предметом предпринимательского права являются:",
+                        "options": [
+                                    "комплекс правовых отношений, связанных с организацией, осуществлением, государственным регулированием предпринимательства, а также внутрихозяйственные отношения, складывающиеся в ходе предпринимательской деятельности коммерческих структур;",
+                                    "общественные отношения между субъектами предпринимательства по поводу осуществления их деятельности;",
+                                    "содержание договорных отношений, которые складываются между участниками предпринимательской деятельности;",
+                                    "относительно самостоятельное подразделение системы права, состоящее из правовых норм, регулирующих качественно специфический вид общественных отношений;"
+                        ],
+                        "correct": 0
+            },
+            {
+                        "id": 6,
+                        "text": "Источником правового регулирования предпринимательского права не является:",
+                        "options": [
+                                    "правовой обычай;",
+                                    "трудовой договор между работником и работодателем – коммерческой организацией;",
+                                    "конвенция ООН о договорах международной купли-продажи товаров 1980 г.;",
+                                    "гражданско-правовой договор;"
+                        ],
+                        "correct": 1
+            },
+            {
+                        "id": 7,
+                        "text": "Одним из критериев прибыли, определяющим деятельность в качестве предпринимательской признается:",
+                        "options": [
+                                    "систематизм;",
+                                    "размер;",
+                                    "источник;",
+                                    "налогообложение;"
+                        ],
+                        "correct": 0
+            },
+            {
+                        "id": 8,
+                        "text": "К отраслевым принципам предпринимательского права относится:",
+                        "options": [
+                                    "принцип не злоупотребления правом;",
+                                    "принцип единства экономического пространства;",
+                                    "принцип равенства субъектов перед законом;",
+                                    "принцип неотвратимости наказания за совершенное правонарушение;"
+                        ],
+                        "correct": 1
+            },
+            {
+                        "id": 9,
+                        "text": "Источником правового регулирования предпринимательского права является … договор:",
+                        "options": [
+                                    "административный договор;",
+                                    "трудовой договор;",
+                                    "гражданско-правовой договор;",
+                                    "договор о создании международной межправительственной организации;"
+                        ],
+                        "correct": null
+            },
+            {
+                        "id": 10,
+                        "text": "В российском предпринимательском праве применяются следующие методы правового регулирования:",
+                        "options": [
+                                    "согласования;",
+                                    "обязательных предписаний;",
+                                    "рекомендаций;",
+                                    "все варианты верны;"
+                        ],
+                        "correct": 3
+            },
+            {
+                        "id": 11,
+                        "text": "Целью предпринимательской деятельности является:",
+                        "options": [
+                                    "систематическое извлечение прибыли;",
+                                    "реализация субъектом права на занятие предпринимательской деятельности;",
+                                    "приобретение полной дееспособности до достижения 18-ти лет;",
+                                    "признание обществом в качестве предпринимателя;"
+                        ],
+                        "correct": 0
+            },
+            {
+                        "id": 12,
+                        "text": "Согласно законодательству предпринимательской признается деятельность:",
+                        "options": [
+                                    "деятельность по реализации программ среднего и высшего образования;",
+                                    "благотворительная деятельность;",
+                                    "самостоятельная деятельность, осуществляемая на свой риск и направленная на систематическое получение прибыли от пользования имуществом, продажи товаров, выполнения работ или оказания услуг;",
+                                    "деятельность, осуществляемая в соответствии с условиями трудового договора;"
+                        ],
+                        "correct": 2
+            },
+            {
+                        "id": 13,
+                        "text": "Способность заниматься предпринимательской деятельностью входит в состав содержания:",
+                        "options": [
+                                    "деликтоспособности лица;",
+                                    "дееспособности лица;",
+                                    "гражданской правоспособности лица;",
+                                    "нет правильного ответа."
+                        ],
+                        "correct": 2
+            },
+            {
+                        "id": 14,
+                        "text": "Условием законности предпринимательской деятельности законодатель определяет:",
+                        "options": [
+                                    "лицензирование;",
+                                    "государственную регистрацию юр. лиц и индивидуальных предпринимателей;",
+                                    "систематическое извлечение прибыли;",
+                                    "гарантированность оплаты труда работников коммерческой организации;"
+                        ],
+                        "correct": 1
+            },
+            {
+                        "id": 15,
+                        "text": "Регистрацию индивидуальных предпринимателей осуществляет:",
+                        "options": [
+                                    "Федеральная налоговая служба;",
+                                    "нотариат РФ;",
+                                    "органы Министерства юстиции РФ;",
+                                    "органы Министерства финансов РФ;"
+                        ],
+                        "correct": 0
+            },
+            {
+                        "id": 16,
+                        "text": "Гражданин вправе заниматься предпринимательской деятельностью с момента:",
+                        "options": [
+                                    "получения лицензии;",
+                                    "заключения предпринимательского договора;",
+                                    "формирования обособленного имущества;",
+                                    "государственной регистрации в качестве индивидуального предпринимателя;"
+                        ],
+                        "correct": 3
+            },
+            {
+                        "id": 17,
+                        "text": "Юридическим лицом признается:",
+                        "options": [
+                                    "организация, осуществляющая предпринимательскую деятельность и отвечающая по своим обязательствам, принадлежащим ей на праве собственности имуществом;",
+                                    "группа граждан, договорившихся вести совместную коммерческую деятельность;",
+                                    "организация, имеющая обособленное имущество и отвечающая им по своим обязательствам, может от своего имени приобретать и осуществлять гражданские права и нести гражданские обязанности, быть истцом и ответчиком в суде;",
+                                    "организация капитала в такой форме, которая дает возможность его собственникам заниматься предпринимательской деятельностью."
+                        ],
+                        "correct": 2
+            },
+            {
+                        "id": 18,
+                        "text": "Основанием для отказа в государственной регистрации юридического лица не является:",
+                        "options": [
+                                    "нецелесообразность создания;",
+                                    "недостаточность представленных для регистрации документов или недостоверность содержащихся в них сведений;",
+                                    "неуплата уставного (складочного) капитала;",
+                                    "неуплата госпошлины за государственную регистрацию;"
+                        ],
+                        "correct": 0
+            },
+            {
+                        "id": 19,
+                        "text": "Некоммерческие юридические лица … вести предпринимательскую деятельность:",
+                        "options": [
+                                    "не могут;",
+                                    "могут, но только в целях осуществления основного вида деятельности;",
+                                    "могут, без каких либо ограничений;",
+                                    "возможность ведения предпринимательской деятельности некоммерческими юридическими лицами законодательством не регламентируется;"
+                        ],
+                        "correct": 1
+            },
+            {
+                        "id": 20,
+                        "text": "Коммерческие юридические лица создаются в форме:",
+                        "options": [
+                                    "учреждений;",
+                                    "фондов;",
+                                    "ассоциаций;",
+                                    "хозяйственных товариществ и обществ, производственных кооперативов, унитарных предприятий;"
+                        ],
+                        "correct": 3
+            },
+            {
+                        "id": 21,
+                        "text": "К формам реорганизации юридических лиц не относятся:",
+                        "options": [
+                                    "слияние и присоединение;",
+                                    "разделение и выделение;",
+                                    "преобразование;",
+                                    "ликвидация;"
+                        ],
+                        "correct": 3
+            },
+            {
+                        "id": 22,
+                        "text": "Государство осуществляет предпринимательскую деятельность в форме:",
+                        "options": [
+                                    "ассоциаций;",
+                                    "унитарных предприятий;",
+                                    "фондов;",
+                                    "государственных учреждений."
+                        ],
+                        "correct": 1
+            },
+            {
+                        "id": 23,
+                        "text": "Юридическое лицо считается прекратившим существование с момента:",
+                        "options": [
+                                    "принятия судом решения о банкротстве юридического лица;",
+                                    "внесения записи о ликвидации в единый государственный реестр юридических лиц;",
+                                    "выявления арбитражным управляющим недостаточности средств юридического лица для погашения обязательств по своим сделкам;",
+                                    "вступления в силу решения суда о признании юридического лица банкротом."
+                        ],
+                        "correct": 1
+            },
+            {
+                        "id": 24,
+                        "text": "При доверительном управлении право собственности на имущество:",
+                        "options": [
+                                    "переходит к доверительному управляющему;",
+                                    "не переходит к доверительному управляющему;",
+                                    "переходит, на срок доверительного управления;",
+                                    "переходит в зависимости от стоимости имущества, находящегося в доверительном управлении;"
+                        ],
+                        "correct": 1
+            },
+            {
+                        "id": 25,
+                        "text": "К государственной собственности относится:",
+                        "options": [
+                                    "все имущество, находящееся на территории РФ;",
+                                    "имущество физических и юридических лиц, находящихся на территории РФ;",
+                                    "имущество иностранных граждан, находящихся на территории РФ;",
+                                    "имущество, принадлежащее на праве собственности РФ и субъектам Российской  Федерации;"
+                        ],
+                        "correct": 3
+            },
+            {
+                        "id": 26,
+                        "text": "Собственник имущества, находящегося в хозяйственном ведении имеет право:",
+                        "options": [
+                                    "назначать директора предприятия;",
+                                    "определять цели деятельности;",
+                                    "контролировать использование и сохранность имущества, переданного в хозяйственное ведение;",
+                                    "все ответы верны;"
+                        ],
+                        "correct": 3
+            },
+            {
+                        "id": 27,
+                        "text": "Казенное предприятие может распоряжаться закрепленным за ним имуществом:",
+                        "options": [
+                                    "самостоятельно в полном объеме;",
+                                    "только с согласия назначенного собственником директора;",
+                                    "только с согласия собственника имущества;",
+                                    "с согласия налоговой инспекции;"
+                        ],
+                        "correct": 2
+            },
+            {
+                        "id": 28,
+                        "text": "Субъектом права на фирменное наименование может быть:",
+                        "options": [
+                                    "только юридическое лицо независимо от цели основной деятельности;",
+                                    "только коммерческая организация, в том числе на основании договора коммерческой концессии;",
+                                    "любой субъект гражданских правоотношений;",
+                                    "при регистрации – только коммерческие организации;"
+                        ],
+                        "correct": 1
+            },
+            {
+                        "id": 29,
+                        "text": "Государственное регулирование предпринимательской деятельности представляет собой:",
+                        "options": [
+                                    "систему мер законодательного характера;",
+                                    "систему мер контролирующего характера;",
+                                    "систему мер законодательно-исполнительного и контролирующего характера;",
+                                    "все ответы верны;"
+                        ],
+                        "correct": 3
+            },
+            {
+                        "id": 30,
+                        "text": "Методом государственного регулирования предпринимательской деятельности является:",
+                        "options": [
+                                    "диспозитивный;",
+                                    "императивный;",
+                                    "условный;",
+                                    "договорный;"
+                        ],
+                        "correct": 1
+            },
+            {
+                        "id": 31,
+                        "text": "Регистрацию индивидуальных предпринимателей осуществляет:",
+                        "options": [
+                                    "Федеральная налоговая служба;",
+                                    "регистрационные палаты субъектов РФ;",
+                                    "органы Министерства юстиции РФ;",
+                                    "органы Министерства финансов РФ;"
+                        ],
+                        "correct": 0
+            },
+            {
+                        "id": 32,
+                        "text": "Обязательным условием обращения предпринимателя за судебной защитой в арбитражный суд является:",
+                        "options": [
+                                    "требование закона о соблюдении досудебного порядка урегулирования споров;",
+                                    "наличие разрешения вышестоящего арбитражного суда;",
+                                    "наличие постановления налогового органа;",
+                                    "наличие разрешения Минюста;"
+                        ],
+                        "correct": 0
+            },
+            {
+                        "id": 33,
+                        "text": "Плановые проверки деятельности юридических лиц и индивидуальных предпринимателей проводятся не чаще, чем:",
+                        "options": [
+                                    "один раз в год;",
+                                    "два раза в год;",
+                                    "один раз в три года;",
+                                    "ежеквартально;"
+                        ],
+                        "correct": 2
+            },
+            {
+                        "id": 34,
+                        "text": "Внеплановая проверка проводится в форме:",
+                        "options": [
+                                    "камеральной или выездной проверки;",
+                                    "прокурорской выездной проверки;",
+                                    "документарной или выездной проверки;",
+                                    "проверки электронных документов;"
+                        ],
+                        "correct": 2
+            },
+            {
+                        "id": 35,
+                        "text": "Спор может быть передан на разрешение третейского суда при наличии:",
+                        "options": [
+                                    "соответствующей правовой нормы, предусматривающей рассмотрение дела в третейском суде;",
+                                    "заключенного между сторонами третейского соглашения;",
+                                    "решения арбитражного суда об отказе в рассмотрении данного спора;",
+                                    "решения суда общей юрисдикции о направлении спора на рассмотрение в третейский суд;"
+                        ],
+                        "correct": 1
+            },
+            {
+                        "id": 36,
+                        "text": "Основания признания должника банкротом, а также порядок и условия проведения процедур банкротства устанавливается:",
+                        "options": [
+                                    "ГК РФ;",
+                                    "ФЗ РФ «О несостоятельности (банкротстве);",
+                                    "Постановлением Пленума Верховного Суда РФ от 13 октября 2015 г. N 45 «О некоторых вопросах, связанных с введением в действие процедур, применяемых в делах о несостоятельности (банкротстве) граждан»;",
+                                    "ГПК РФ;"
+                        ],
+                        "correct": 1
+            },
+            {
+                        "id": 37,
+                        "text": "Согласно действующему законодательству банкротами могут быть признаны:",
+                        "options": [
+                                    "юридические лица и индивидуальные предприниматели;",
+                                    "юридические лица;",
+                                    "только индивидуальные предприниматели;",
+                                    "юридические лица, индивидуальные предприниматели и граждане."
+                        ],
+                        "correct": 3
+            },
+            {
+                        "id": 38,
+                        "text": "К процедурам банкротства, направленным на восстановление платежеспособности должника не относится:",
+                        "options": [
+                                    "финансовое оздоровление;",
+                                    "внешнее управление;",
+                                    "наблюдение;",
+                                    "реструктуризация долгов гражданина;"
+                        ],
+                        "correct": 3
+            },
+            {
+                        "id": 39,
+                        "text": "Очередность удовлетворения требований кредиторов должника предусмотрена:",
+                        "options": [
+                                    "НК РФ;",
+                                    "КоАП РФ;",
+                                    "ГК РФ;",
+                                    "ФЗ РФ «О несостоятельности (банкротстве);"
+                        ],
+                        "correct": 3
+            },
+            {
+                        "id": 40,
+                        "text": "Признание юридического лица банкротом влечет:",
+                        "options": [
+                                    "его ликвидацию;",
+                                    "реорганизацию в виде слияния;",
+                                    "преобразование;",
+                                    "поглощение;"
+                        ],
+                        "correct": 0
+            },
+            {
+                        "id": 41,
+                        "text": "Процедурами банкротства, применяемыми в целях соразмерного удовлетворения требований кредиторов, являются:",
+                        "options": [
+                                    "наблюдение;",
+                                    "санация:",
+                                    "конкурсное производство и реализация имущества гражданина;",
+                                    "мировое соглашение;"
+                        ],
+                        "correct": 2
+            },
+            {
+                        "id": 42,
+                        "text": "К признакам банкротства юридического лица относится неспособность удовлетворить требования кредиторов по денежным обязательствам, неисполненным:",
+                        "options": [
+                                    "в течение трех месяцев с момента их возникновения;",
+                                    "в течение трех месяцев с момента, когда они должны были быть исполнены;",
+                                    "в течение полугода с момента истечения срока их исполнения;",
+                                    "в течение года с момента их возникновения;"
+                        ],
+                        "correct": 1
+            },
+            {
+                        "id": 43,
+                        "text": "Правовое регулирование рекламной деятельности регламентируется:",
+                        "options": [
+                                    "ГК РФ;",
+                                    "ФЗ РФ «О рекламе»;",
+                                    "Законом РФ «О защите прав потребителей»;",
+                                    "Постановлением Пленума Высшего Арбитражного Суда РФ «О некоторых вопросах практики применения арбитражными судами Федерального закона «О рекламе»;"
+                        ],
+                        "correct": 1
+            },
+            {
+                        "id": 44,
+                        "text": "Реклама определяется законодателем как:",
+                        "options": [
+                                    "информация, распространенная любым способом, в любой форме и с использованием любых средств, адресованная неопределенному кругу лиц и направленная на привлечение внимания к объекту рекламирования, формирование или поддержание интереса к нему и его продвижение на рынке;",
+                                    "распространяемые в СМИ сведения о частной жизни граждан, адресованные неопределенному  кругу лиц с целью привлечения внимания и поддержания интереса в отношении этих лиц;",
+                                    "офертой;",
+                                    "информация, содержащая указание на наименование, место нахождения производителя, а также правила использования товаров и результатов работ;"
+                        ],
+                        "correct": 0
+            },
+            {
+                        "id": 45,
+                        "text": "Согласно действующему законодательству реклама должна быть:",
+                        "options": [
+                                    "востребованной;",
+                                    "очевидной;",
+                                    "достоверной и добросовестной;",
+                                    "Целесообразной;"
+                        ],
+                        "correct": 2
+            },
+            {
+                        "id": 46,
+                        "text": "Недобросовестной признается реклама, которая:",
+                        "options": [
+                                    "содержит некорректные сравнения рекламируемого товара с находящимися в обороте товарами, которые произведены другими изготовителями или реализуются другими продавцами;",
+                                    "порочит честь, достоинство или деловую репутацию лица, в том числе конкурента;",
+                                    "является актом недобросовестной конкуренции в соответствии с антимонопольным законодательством;",
+                                    "все варианты ответов верны;"
+                        ],
+                        "correct": 3
+            },
+            {
+                        "id": 47,
+                        "text": "Участниками собственно рекламных отношений принято считать:",
+                        "options": [
+                                    "рекламодателя, рекламораспространителя и рекламодеятеля;",
+                                    "рекламодателя, рекламопроизводителя, рекламораспространителя и потребителя;",
+                                    "рекламораспространителя и рекламораспространителя;",
+                                    "реламодателя и потребителя;"
+                        ],
+                        "correct": 1
+            },
+            {
+                        "id": 48,
+                        "text": "Действие ФЗ РФ «О рекламе» не распространяется:",
+                        "options": [
+                                    "на политическую рекламу;",
+                                    "объявления физических и юридических лиц, не связанных с предпринимательской деятельностью;",
+                                    "информацию о товаре, его изготовителе, об импортере или экспортере, размещенную на товаре или его упаковке;",
+                                    "все варианты ответов верны;"
+                        ],
+                        "correct": 1
+            },
+            {
+                        "id": 49,
+                        "text": "Поставка товаров для государственных/муниципальных нужд осуществляется на основании:",
+                        "options": [
+                                    "договора купли-продажи;",
+                                    "государственного или муниципального контракта на поставку товаров для государственных или муниципальных нужд;",
+                                    "договора контрактации;",
+                                    "договора поставки;"
+                        ],
+                        "correct": 1
+            },
+            {
+                        "id": 50,
+                        "text": "Сторонами контракта на поставку для государственных/муниципальных нужд являются:",
+                        "options": [
+                                    "продавец и покупатель;",
+                                    "работодатель и работник;",
+                                    "доверитель и доверительный управляющий;",
+                                    "государственный/муниципальный заказчик и поставщик (исполнитель);"
+                        ],
+                        "correct": 3
+            },
+            {
+                        "id": 51,
+                        "text": "Под государственным/муниципальным контрактом на поставку для государственных нужд понимается:",
+                        "options": [
+                                    "договор, заключенный от имени РФ, субъекта РФ (государственный контракт), муниципального образования (муниципальный контракт) государственным/муниципальным заказчиком для обеспечения соответственно государственных/муниципальных нужд;",
+                                    "договор, заключенный от имени РФ с международной межправительственной организацией;",
+                                    "международный контракт на поставку оборудования, заключенный с ПАО «АвтоВАЗ»;",
+                                    "нет правильного ответа;"
+                        ],
+                        "correct": 0
+            },
+            {
+                        "id": 52,
+                        "text": "Принципами контрактной системы закупок для государственных/муниципальных нужд не являются:",
+                        "options": [
+                                    "открытость, прозрачность информации о контрактной системе в сфере закупок;",
+                                    "срочность;",
+                                    "ответственность за результативность обеспечения государственных и муниципальных нужд;",
+                                    "эффективность осуществления закупок;"
+                        ],
+                        "correct": 1
+            },
+            {
+                        "id": 53,
+                        "text": "Способы определения поставщиков могут быть:",
+                        "options": [
+                                    "конкурентными и неконкурентными;",
+                                    "простыми и сложными;",
+                                    "упорядоченными и хаотичными;",
+                                    "зависимыми независимыми;"
+                        ],
+                        "correct": 0
+            },
+            {
+                        "id": 54,
+                        "text": "Под конкурсом понимается способ определения поставщика (подрядчика, исполнителя), при котором победителем признается участник закупки, предложивший:",
+                        "options": [
+                                    "наиболее низкую цену контракта;",
+                                    "лучшие условия исполнения контракта;",
+                                    "лучших специалистов;",
+                                    "самые короткие сроки исполнения;"
+                        ],
+                        "correct": 1
+            },
+            {
+                        "id": 55,
+                        "text": "Под аукционом понимается способ определения поставщика (подрядчика, исполнителя), при котором победителем признается участник закупки, предложивший:",
+                        "options": [
+                                    "наиболее низкую цену контракта;",
+                                    "лучшие условия исполнения контракта;",
+                                    "лучших специалистов;",
+                                    "самые короткие сроки;"
+                        ],
+                        "correct": 0
+            },
+            {
+                        "id": 56,
+                        "text": "При осуществлении закупок предоставляются преимущества:",
+                        "options": [
+                                    "учреждениям и предприятиям уголовно-исполнительной системы;",
+                                    "организациям инвалидов и социально ориентированным некоммерческим организациям;",
+                                    "субъектам малого предпринимательства;",
+                                    "все представленные варианты верны;"
+                        ],
+                        "correct": 3
+            },
+            {
+                        "id": 57,
+                        "text": "Организационные и правовые основы защиты конкуренции определяются:",
+                        "options": [
+                                    "ГК РФ;",
+                                    "НК РФ;",
+                                    "ФЗ РФ «О защите конкуренции»;",
+                                    "ФЗ РФ «О естественных монополиях»;"
+                        ],
+                        "correct": 2
+            },
+            {
+                        "id": 58,
+                        "text": "Понятие конкуренции раскрывается в:",
+                        "options": [
+                                    "ГК РФ;",
+                                    "НК РФ;",
+                                    "ФЗ РФ «О защите конкуренции»;",
+                                    "ФЗ РФ «О естественных монополиях»;"
+                        ],
+                        "correct": 2
+            },
+            {
+                        "id": 59,
+                        "text": "С точки зрения действующего законодательства монополистической деятельностью признается:",
+                        "options": [
+                                    "деятельность, доход от которой подлежит льготному налогообложению;",
+                                    "деятельность, подлежащая обязательному лицензированию;",
+                                    "злоупотребление хозяйствующим субъектом, группой лиц своим доминирующим положением на товарном рынке;",
+                                    "любая коммерческая деятельность;"
+                        ],
+                        "correct": 2
+            },
+            {
+                        "id": 60,
+                        "text": "Доминирующим на определенном товарном рынке признается положение хозяйствующего субъекта при наличии возможности:",
+                        "options": [
+                                    "оказывать решающее влияние на общие условия обращения товара на этом;",
+                                    "устранять с этого товарного рынка других хозяйствующих субъектов;",
+                                    "затруднять доступ на этот товарный рынок другим хозяйствующим субъектам;",
+                                    "все представленные варианты верны;"
+                        ],
+                        "correct": 3
+            },
+            {
+                        "id": 61,
+                        "text": "Понятия «охрана прав» и «защита прав» предпринимателей соотносятся следующим образом:",
+                        "options": [
+                                    "эти понятия являются синонимами;",
+                                    "«охрана прав» уже понятия «защита прав» предпринимателей;",
+                                    "«защита прав» уже понятия «охрана прав» предпринимателей;",
+                                    "охрана прав осуществляется до их нарушения, а после нарушения осуществляется защита;"
+                        ],
+                        "correct": 1
+            },
+            {
+                        "id": 62,
+                        "text": "Формы защиты прав предпринимателей делятся на:",
+                        "options": [
+                                    "материальные и процессуальные;",
+                                    "судебные и внесудебные;",
+                                    "письменные и устные;",
+                                    "доказательные и не требующие доказывания;"
+                        ],
+                        "correct": 1
+            },
+            {
+                        "id": 63,
+                        "text": "К внесудебной защите прав и интересов предпринимателей следует отнести:",
+                        "options": [
+                                    "нотариальную защиту;",
+                                    "третейское разбирательство;",
+                                    "досудебный (претензионный) порядок урегулирования споров;",
+                                    "все перечисленное;"
+                        ],
+                        "correct": 3
+            },
+            {
+                        "id": 64,
+                        "text": "К способам защиты прав предпринимателей не могут быть отнесены:",
+                        "options": [
+                                    "признания недействительным решения общего собрания участников корпорации;",
+                                    "неприменения судом акта государственного органа или органа местного самоуправления, противоречащего закону;",
+                                    "признания недействительным акта государственного органа или органа местного самоуправления;",
+                                    "компенсация морального вреда;"
+                        ],
+                        "correct": 0
+            },
+            {
+                        "id": 65,
+                        "text": "В соответствии с ФЗ РФ «О защите прав юридических лиц и индивидуальных предпринимателей при проведении государственного контроля (надзора)» в случае отсутствия при проведении мероприятий по контролю должностных лиц или работников проверяемых юридических лиц или индивидуальных предпринимателей либо их представителей должностные лица органов государственного контроля (надзора):",
+                        "options": [
+                                    "вправе осуществлять мероприятия по контролю;",
+                                    "не вправе осуществлять плановые проверки;",
+                                    "вправе осуществлять мероприятия по контролю (надзору) с разрешения руководителя соответствующего государственного органа;",
+                                    "вправе вынести заочное решение;"
+                        ],
+                        "correct": 0
+            },
+            {
+                        "id": 66,
+                        "text": "Антимонопольный орган – это:",
+                        "options": [
+                                    "Федеральная антимонопольная служба и ее территориальные органы;",
+                                    "Федеральная налоговая служба и ее территориальные органы;",
+                                    "Казначейство РФ и его территориальные органы;",
+                                    "Прокуратура РФ."
+                        ],
+                        "correct": 0
+            },
+            {
+                        "id": 67,
+                        "text": "Совокупность гарантий государства, связанных с нормативным запрещением либо иным ограничением определенных действий против охраняемого объекта и направленных на предупреждение и профилактику правонарушений именуется:",
+                        "options": [
+                                    "охраной прав;",
+                                    "защитой прав;",
+                                    "превентивными мерами;",
+                                    "гарантийными мерами;"
+                        ],
+                        "correct": 0
+            },
+            {
+                        "id": 68,
+                        "text": "Совокупность нормативно установленных мер (механизмов) по восстановлению или признанию нарушенных или оспариваемых прав и интересов их обладателей, которые осуществляются в определенных формах, определенными способами, в законодательно определенных границах, с применением к нарушителям мер юридической ответственности, а также механизма по практической реализации (исполнимости) этих мер именуется:",
+                        "options": [
+                                    "охраной прав;",
+                                    "защитой прав;",
+                                    "превентивными мерами;",
+                                    "гарантийными мерами;"
+                        ],
+                        "correct": 1
+            },
+            {
+                        "id": 69,
+                        "text": "По своему содержанию и направленности санкции за нарушение обязательств из предпринимательской деятельности могут быть:",
+                        "options": [
+                                    "пресекательными, восстановительными и штрафными;",
+                                    "только восстановительными или штрафными;",
+                                    "компенсационными, пресекательными и восстановительными;",
+                                    "обеспечительными, восстановительными и пресекательными;"
+                        ],
+                        "correct": 3
+            },
+            {
+                        "id": 70,
+                        "text": "К штрафным способам защиты можно отнести действия по:",
+                        "options": [
+                                    "взысканию неустойки, процентов за пользование чужими денежными средствами;",
+                                    "присуждение к исполнению обязанности в натуре;",
+                                    "возмещение убытков и компенсации морального вреда;",
+                                    "опубликование опровержения несоответствующей действительности информации;"
+                        ],
+                        "correct": 0
+            },
+            {
+                        "id": 71,
+                        "text": "Восстановительным способом не является:",
+                        "options": [
+                                    "признание права;",
+                                    "присуждение к исполнению обязанности в натуре;",
+                                    "возмещение убытков и компенсации морального вреда;",
+                                    "обращение незаконно полученного по сделке в доход государства;"
+                        ],
+                        "correct": 3
+            }
+];
+        
+        buildBlocks();
+        renderBlockSelector();
+    </script>
+</body>
+</html>
